@@ -106,7 +106,9 @@ A dated record of the testing done on the site: what was run, what it found, wha
 
 **Result:** `/`, `index.html`, `style.css` and both JSON files return 404 ("There isn't a GitHub Pages site here"). The repository is public and reachable anonymously, the Pages API reports `built`, GitHub Pages is reported operational, and the last Deploy run (manual, 2026-12-05, commit `d26e8d9`) succeeded.
 
-**Open:** the cause is unknown and nothing has been changed yet. No automated check watches the published site: the live smoke test only runs when someone starts it.
+**Resolved the same day:** the Deploy runs triggered by merging PR #19 and #20 brought the site back. All checked paths answered 200 and the live smoke test passed (96 passed, 4 skipped by design).
+
+**Open:** the cause is unknown. No automated check watches the published site: the live smoke test only runs when someone starts it.
 
 ## How to reproduce
 
