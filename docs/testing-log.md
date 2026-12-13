@@ -31,7 +31,7 @@ A dated record of the testing done on the site: what was run, what it found, wha
 1. Contrast of white text on the accent colour was 4.23:1 (needs 4.5:1). Fixed with `--accent-strong` (5.7:1).
 2. Phone tap targets were 23 to 36 px (chips, card buttons, cart buttons, nav links). Fixed to at least 44 px.
 
-## 2026-12-03: accessibility, performance and tooling (PR pending)
+## 2026-12-03: accessibility, performance and tooling (PR #15, merged)
 
 **Method:** web research of common e-commerce, Playwright, axe and Lighthouse CI practices, then implementation.
 
@@ -57,7 +57,7 @@ A dated record of the testing done on the site: what was run, what it found, wha
 - WhatsApp documents no length limit for the `text` parameter of `wa.me` links. A third-party tool claims about 1,000 characters; this is unverified.
 - Automated axe scans do not catch focus management or screen reader behaviour; the keyboard tests cover the first, the second stays manual.
 
-**Not yet verified in the real pipeline:** the new `Quality` workflow (`.github/workflows/quality.yml`) has only been exercised locally. It needs the `workflow` token scope to be pushed, then its first run on a pull request.
+**Not yet verified in the real pipeline:** the new `Quality` workflow (`.github/workflows/quality.yml`) has only been exercised locally. It needs the `workflow` token scope to be pushed, then its first run on a pull request. (Done: see the next entry.)
 
 ## 2026-12-03: first CI run of the Quality workflow (PR #15)
 
@@ -69,7 +69,7 @@ A dated record of the testing done on the site: what was run, what it found, wha
 
 **After the fix:** 84 e2e tests passing.
 
-## 2026-12-03: full code re-review and gap filling (PR pending)
+## 2026-12-03: full code re-review and gap filling (PR #16, merged)
 
 **Method:** re-read every source file, script, workflow, the CMS config and the docs, listed what was still untested, and filled the gaps. ImageMagick and Node were installed in WSL (Ubuntu) to run the Linux-only photo test locally.
 
@@ -84,7 +84,7 @@ A dated record of the testing done on the site: what was run, what it found, wha
 | Page integrity | every local reference in `index.html` exists and responds 200; hash links have targets; ids are unique; `lang` is `es` | Pass |
 | Links | external links use `noopener noreferrer`, only https or mailto; social icons appear in nav, contact and footer; contact cards use the configured data | Pass |
 | Secrets | regex scan of the whole git history for tokens, keys and private keys | Nothing found |
-| Node versions | `npm run check` on Node 22 and 24 in CI | Configured, first run on this PR |
+| Node versions | `npm run check` on Node 22 and 24 in CI | Pass (first run on PR #16) |
 
 **Fixed:** `Lampara blanca` used a 795 KB PNG while every other photo is a JPEG of about 100 KB. It is now `img/lampara-blanca-1.jpg` (108 KB).
 
@@ -99,6 +99,14 @@ A dated record of the testing done on the site: what was run, what it found, wha
 **Result:** Deploy succeeded (build and deploy jobs, no Node 20 notices). The live site serves the new photo (108 KB), returns 404 for the removed PNG and ships the new CSS. 95 of 96 live tests passed; the one failure (invalid-JSON banner on the iPhone profile) hung once and then passed 3 of 3 repeats, so it is an intermittent WebKit-over-network hiccup, not a site bug.
 
 **Harness bug fixed:** the tests used `goto("/")`, which ignores the `/wild-inscription/` base path of GitHub Pages and made every live test fail. They now use relative URLs, and `playwright.config.js` accepts `BASE_URL`.
+
+## 2026-12-12: the published site returns 404
+
+**Method:** before updating the status document, requested the live site and checked the repository, the Pages settings, GitHub's status page and the last Deploy run.
+
+**Result:** `/`, `index.html`, `style.css` and both JSON files return 404 ("There isn't a GitHub Pages site here"). The repository is public and reachable anonymously, the Pages API reports `built`, GitHub Pages is reported operational, and the last Deploy run (manual, 2026-12-05, commit `d26e8d9`) succeeded.
+
+**Open:** the cause is unknown and nothing has been changed yet. No automated check watches the published site: the live smoke test only runs when someone starts it.
 
 ## How to reproduce
 
