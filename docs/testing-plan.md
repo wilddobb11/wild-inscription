@@ -70,9 +70,8 @@ The audience is mostly on phones and in Colombia, so mobile comes first.
 
 Steps 1, 3 and 5 of the original order (browser tests, axe and Lighthouse, the `innerHTML` lint rule and `npm audit` in CI) are done. `format.js` has unit tests; `dom.js` and the contact renderer are exercised by the e2e suite instead. What remains, in order:
 
-1. Restore the published site, which returns 404 since at least 2026-12-12 (see the testing log).
-2. Do the manual items (P0-1, P0-3, P0-7, P1-2, P3-1) with the owner's phone and WhatsApp number.
-3. Simulate the photo-commit race (P3-3).
+1. Do the manual items (P0-1, P0-3, P0-7, P1-2, P3-1) with the owner's phone and WhatsApp number.
+2. Simulate the photo-commit race (P3-3).
 
 ## Findings so far
 

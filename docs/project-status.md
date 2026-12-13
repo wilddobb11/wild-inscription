@@ -4,8 +4,8 @@ Last updated: 2026-12-12. This file is the single place to resume the project fr
 
 ## Where things stand
 
-- **Urgent: the published site returns 404 (seen 2026-12-12).** Every path under https://wilddobb11.github.io/wild-inscription/ answers "There isn't a GitHub Pages site here". The repository is public, the Pages API reports the site as `built`, GitHub's status page reports Pages as operational, and the last Deploy run (manual, 2026-12-05, commit `d26e8d9`) succeeded. The cause is unknown. Next steps: look for a notice from GitHub (email and the repository's Settings → Pages), run the Deploy workflow again, and contact GitHub Support if it stays down.
-- **Hosting (pre-launch):** GitHub Pages at the address above, deployed by GitHub Actions (`.github/workflows/deploy.yml`) on every push to `main`. The site last passed live browser tests on 2026-12-03.
+- **Outage, resolved 2026-12-12:** every path of the published site returned 404 although GitHub reported it as built. The Deploy runs triggered by merging PR #19 and #20 brought it back. The cause is unknown; if it happens again, run the Deploy workflow first. See the testing log.
+- **Hosting (pre-launch):** GitHub Pages at https://wilddobb11.github.io/wild-inscription/, deployed by GitHub Actions (`.github/workflows/deploy.yml`) on every push to `main`. The site passed the live browser tests on 2026-12-12.
 - **Editing:** Pages CMS (https://app.pagescms.org, free plan) is installed on this repo and edits `data/products.json` and `data/settings.json`. Each save is a commit that triggers a deploy.
 - **Verified live on 2026-12-01:** price edit, hiding a product, new product with photo, and the failure path (duplicate name → deploy blocked, site kept the previous version, issue "La página no se publicó" opened, recovered after fixing). Details are in the "Brainstorming record" of `docs/superpowers/specs/2026-11-30-catalog-cms-design.md`.
 - **Catalog:** 42 products, 1 hidden, 7 visible ones without a price.
@@ -18,7 +18,6 @@ Tracked as GitHub issues: https://github.com/wilddobb11/wild-inscription/issues
 
 | # | Item | Priority |
 |---|---|---|
-| (no issue) | Restore the published site (see "Where things stand") | Urgent |
 | [#6](https://github.com/wilddobb11/wild-inscription/issues/6) | Replace placeholder contact data (WhatsApp `573000000000`, email, city, socials) | Launch blocker |
 | [#7](https://github.com/wilddobb11/wild-inscription/issues/7) | Verify GPS stripping with a real phone photo | High |
 | [#8](https://github.com/wilddobb11/wild-inscription/issues/8) | Hand over editing to the editor (invite, guide, hide prototypes) | High |
