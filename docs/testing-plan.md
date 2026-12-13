@@ -4,9 +4,11 @@ Created 2026-12-03 from a read of the whole repository. Results of each round ar
 
 Legend: **Covered** = an automated test already exists. **Gap** = nothing tests it today. Status column is updated as items are done.
 
-## Current coverage (baseline)
+## Coverage when this plan was written (2026-12-03 baseline)
 
-`npm run check` passes: data validation, ESLint, Prettier, `tsc`, 33 unit tests.
+This section is the starting point, kept for reference. The tables below show the current status.
+
+`npm run check` passed: data validation, ESLint, Prettier, `tsc`, 33 unit tests.
 
 Unit-tested: `cart.js`, `catalog.js`, `order-message.js`, `social.js`, `validate-data.js`, `build-site.js`, `serve.js`, `is-main-module.js`.
 
@@ -21,7 +23,7 @@ These decide whether a customer can order. A failure here is a lost sale or a wr
 | P0-1 | Real contact data: the WhatsApp number in `data/settings.json` is a real, reachable number (today `573000000000`, a placeholder). Open the generated `wa.me` link and confirm it lands in the store's chat. Issue #6. | Manual | Gap, launch blocker |
 | P0-2 | Full purchase flow in a browser: add product, change quantity, add notes, click "Comprar por WhatsApp", check the prefilled message (items, totals, notes, accents, emoji, line breaks). | E2E | Covered (`e2e/cart.spec.js`) |
 | P0-3 | Order-message size: 42 products at quantity 50 plus 500-character notes produce a very long `wa.me` URL. Find where WhatsApp Web, the Android app and iOS truncate or reject it. | Manual + E2E | URL length measured: 5,443 characters with all 41 products at quantity 50 plus 500-character notes (e2e asserts under 8,000). Real WhatsApp limits still need a manual check |
-| P0-4 | Totals and prices: `formatCOP` output (`$70.000`), mixed priced and unpriced carts ("+ piezas a cotizar"), all-unpriced cart, `MAX_QTY` at 50, decrement to zero removes the line. | Unit + E2E | Partly covered (`cart`, `order-message`); `format.js` and cart-view are now Covered by e2e |
+| P0-4 | Totals and prices: `formatCOP` output (`$70.000`), mixed priced and unpriced carts ("+ piezas a cotizar"), all-unpriced cart, `MAX_QTY` at 50, decrement to zero removes the line. | Unit + E2E | Covered (unit: `cart`, `order-message`, `format`; e2e: `cart.spec.js`) |
 | P0-5 | Failure paths on load: `data/products.json` 404, invalid JSON, empty array `[]`. The page must show the Spanish error banner and not a blank or broken page. | E2E | Covered (`e2e/resilience.spec.js`) |
 | P0-6 | Deploy pipeline safety: a bad CMS save (duplicate name, missing photo, bad price) blocks the deploy, keeps the old site and opens the issue. Verified once by hand on 2026-12-01; re-verify after any workflow change. | Manual | Verified once |
 | P0-7 | Phone photo privacy: upload a real phone photo through the CMS and confirm GPS and EXIF are gone in the published file. Issue #7. | Manual | Gap |
@@ -48,7 +50,7 @@ The audience is mostly on phones and in Colombia, so mobile comes first.
 | P2-2 | Accessibility audit with axe: labels, roles, heading order, `aria-pressed` on chips, `role="alert"` messages, lightbox dialog semantics, keyboard-only purchase flow, screen reader pass. | axe + manual | axe (WCAG 2.2 AA, three page states) and keyboard flow covered in `e2e/a11y.spec.js`; found and fixed one violation (thumbnail names lacked the visible "N fotos" text). Screen reader pass is still manual |
 | P2-3 | CSP is enforced: no console violations on load or interaction; confirm nothing is silently blocked (icons, fonts, images). | E2E (console capture) | Covered |
 | P2-4 | XSS regression: product names, notes and handles containing `<script>`, quotes and `javascript:` text render as plain text. Confirm `innerHTML` is never used (add an ESLint rule `no-restricted-properties`). | E2E + lint | Covered: hostile names render as text, and ESLint now bans `innerHTML`, `outerHTML`, `insertAdjacentHTML` and `eval` |
-| P2-5 | Contact rendering: bad or empty `settings.json` fields (empty socials, unknown network, long handle) do not break the page. | Unit/E2E | Covered in the validator; rendering is Gap |
+| P2-5 | Contact rendering: bad or empty `settings.json` fields (empty socials, unknown network, long handle) do not break the page. | Unit/E2E | Covered: the validator rejects bad values before deploy; e2e checks rendering with the configured data and with no socials |
 | P2-6 | Lighthouse (mobile): performance, accessibility, best practices, SEO. Targets: all at or above 90. | Lighthouse CI | Covered (`lighthouserc.json`, `npm run test:lighthouse`, runs in the Quality workflow). Local scores: accessibility 100, best practices 100, SEO 100, performance 90 or more after the layout-shift fix |
 | P2-7 | SEO and sharing: canonical, `og:*` and Twitter tags resolve (the image must be a public 1200x630 file), `sitemap.xml` and `robots.txt` correct, `lang="es"`. | Unit + E2E | Covered: the public URL is identical across `index.html`, sitemap and robots; the social image is 1200x630; every referenced asset exists and responds 200. Lighthouse SEO is 100 |
 | P2-8 | Dependencies and secrets: `npm audit` clean (it is today), no secrets in history, Dependabot or a scheduled audit. | CLI | `npm audit --audit-level=high` runs on every pull request. Dependabot is configured (npm and GitHub Actions, weekly). A regex scan of the full git history found no tokens, keys or secrets |
@@ -66,11 +68,11 @@ The audience is mostly on phones and in Colombia, so mobile comes first.
 
 ## Proposed order of work
 
-1. **Add browser end-to-end tests with Playwright** (dev-only, no runtime dependency). It closes the biggest hole at once: P0-2, P0-4, P0-5, P1-3, P1-4, P1-7, P2-3 and the screenshots for P1-1 all run from one suite against `npm run serve`. Add the suite to `npm run check` or to a separate CI job.
-2. Add unit tests for `format.js`, `dom.js` and the contact renderer (cheap, fast).
-3. Run axe and Lighthouse once, fix what they report (P2-1, P2-2, P2-6, P1-5).
-4. Do the manual items (P0-1, P0-3, P0-7, P1-2, P3-1) with the owner's phone and WhatsApp number.
-5. Add a lint rule that bans `innerHTML` and run `npm audit` in CI.
+Steps 1, 3 and 5 of the original order (browser tests, axe and Lighthouse, the `innerHTML` lint rule and `npm audit` in CI) are done. `format.js` has unit tests; `dom.js` and the contact renderer are exercised by the e2e suite instead. What remains, in order:
+
+1. Restore the published site, which returns 404 since at least 2026-12-12 (see the testing log).
+2. Do the manual items (P0-1, P0-3, P0-7, P1-2, P3-1) with the owner's phone and WhatsApp number.
+3. Simulate the photo-commit race (P3-3).
 
 ## Findings so far
 
@@ -82,12 +84,12 @@ The audience is mostly on phones and in Colombia, so mobile comes first.
 - **Confirmed and fixed:** tap targets below 44 px on phones (chips 36 px, cards' buttons 35 px, cart buttons 28 px, nav links 23 px).
 - **Confirmed and fixed:** headings were hidden under the sticky nav after anchor clicks on phones. First judged not confirmed (the test passed at 412 px on Windows); the CI run on Linux, with wider fonts, failed it.
 - **Open:** confirm the real WhatsApp limit for long `wa.me` links; the largest realistic cart is 5.4k characters.
-- **Open:** `img/imagen-2026-12-01-212644344.png` has an auto-generated name and is 795 KB, much larger than the other photos.
+- **Confirmed and fixed:** one product photo was a 795 KB PNG; it is now a 108 KB JPEG.
 
 ## Running the e2e suite
 
 ```bash
-npm run test:e2e   # starts the static server on port 8123 and runs desktop and Pixel 7 projects
+npm run test:e2e   # starts the static server on port 8123 and runs all five browser profiles
 ```
 
-First time on a machine: `npx playwright install chromium`. It is not part of `npm run check` because it needs a browser download.
+First time on a machine: `npx playwright install chromium firefox webkit`. It is not part of `npm run check` because it needs browser downloads.
